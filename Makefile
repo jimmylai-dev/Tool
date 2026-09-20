@@ -49,15 +49,22 @@ tmux:
 FOCUS_SCRIPT_NAME := focus
 FOCUS_INSTALL_PATH := /usr/local/bin/$(FOCUS_SCRIPT_NAME)
 FOCUS_LOCAL_SCRIPT := $(FOCUS_SCRIPT_NAME)
+FOCUS_COMPLETION_LOCAL := focus-completion.zsh
+FOCUS_COMPLETION_PATH := /usr/local/share/zsh/site-functions/_$(FOCUS_SCRIPT_NAME)
 
 # --- 目標 ---
 install-focus:
 	@echo "==> 🚀 正在安裝/更新 'focus' 腳本到 $(FOCUS_INSTALL_PATH)..."
 	@sudo cp $(FOCUS_LOCAL_SCRIPT) $(FOCUS_INSTALL_PATH)
 	@sudo chmod +x $(FOCUS_INSTALL_PATH)
+	@sudo mkdir -p $$(dirname $(FOCUS_COMPLETION_PATH))
+	@sudo cp $(FOCUS_COMPLETION_LOCAL) $(FOCUS_COMPLETION_PATH)
+	@sudo chmod 644 $(FOCUS_COMPLETION_PATH)
+	@echo "==> ✅ 已安裝 zsh Tab 補全。重新開啟終端機後即可使用。"
 	@echo "==> ✅ 'focus' 腳本安裝/更新完成！"
 
 uninstall-focus:
 	@echo "==> 🗑️ 正在從 $(FOCUS_INSTALL_PATH) 移除 'focus' 腳本..."
 	@sudo rm -f $(FOCUS_INSTALL_PATH)
+	@sudo rm -f $(FOCUS_COMPLETION_PATH)
 	@echo "==> ✅ 'focus' 腳本已移除。"
