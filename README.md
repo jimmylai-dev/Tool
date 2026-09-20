@@ -72,10 +72,12 @@ make tmux
 
 ## 📜 功能說明
 
-`focus` 腳本透過修改 `/etc/hosts` 檔案來運作。它會尋找所有以 `# focus` 標籤結尾的行，並根據您的指令來註解或取消註解這些行。
+`focus` 腳本透過修改 `/etc/hosts` 檔案來運作。它會根據行尾的群組標籤來註解或取消註解網站：`# focus:general` 是一般干擾網站；`# focus:social` 是 Facebook、Instagram 與 Threads。
 
-- **專注模式 (`on`)**：取消註解所有被 `# focus` 標籤的行，從而阻擋這些網站。
-- **解除阻擋模式 (`off`)**：註解所有被 `# focus` 標籤的行，讓您可以正常存取這些網站。在執行時會顯示一個提示，並倒數 5 秒，讓您有機會取消操作。
+- **Deep 模式 (`deep` 或 `on`)**：封鎖所有已標記網站。
+- **Work 模式 (`work`)**：封鎖一般干擾網站，但允許 Facebook、Instagram 與 Threads。
+- **限時社群模式 (`allow social <分鐘>`)**：暫時啟用 Work 模式，時間到後自動回到 Deep 模式。
+- **解除阻擋模式 (`off`)**：解除所有封鎖。在執行時會倒數 10 秒，讓您有機會取消操作。
 
 ## 🚀 安裝與設定
 
@@ -89,19 +91,39 @@ make install-focus
 
 **注意：** 這個指令會提示您輸入密碼，因為它需要 `sudo` 權限才能將 `focus` 腳本複製到 `/usr/local/bin/`。
 
+安裝後，macOS 預設的 zsh 終端機可使用 Tab 補全。例如輸入 `focus ` 後按 Tab 可選擇指令；輸入 `focus allow ` 後按 Tab 可選擇 `social`。重新開啟終端機即可生效；若 zsh 尚未啟用補全，請在 `~/.zshrc` 加上 `autoload -Uz compinit && compinit`。
+
 ### 2. 設定您的 `/etc/hosts` 檔案
 
-請參考此專案中的 `hosts.example` 檔案，並確保您系統的 `/etc/hosts` 檔案中，想要管理的每一行結尾都有 `# focus` 這個標籤。
+請參考此專案中的 `hosts.example` 檔案，並確保您系統的 `/etc/hosts` 檔案中，想要管理的每一行結尾都有 `# focus:general` 或 `# focus:social` 標籤。若目前仍使用舊的 `# focus` 標籤，安裝更新後可執行 `sudo focus migrate` 自動分類。
 
 ## ✨ 使用方式
 
-- **開啟專注模式 (阻擋網站):**
+- **開啟 Deep 模式（完全封鎖）:**
 
   ```bash
-  sudo focus on
+  sudo focus deep
   ```
 
-- **關閉專注模式 (解除阻擋):**
+- **開啟 Work 模式（FB／IG／Threads 可使用）:**
+
+  ```bash
+  sudo focus work
+  ```
+
+- **限時使用 FB／IG／Threads，15 分鐘後自動封鎖:**
+
+  ```bash
+  sudo focus allow social 15
+  ```
+
+- **查看目前模式:**
+
+  ```bash
+  sudo focus status
+  ```
+
+- **關閉專注模式（解除所有阻擋）:**
   ```bash
   sudo focus off
   ```
